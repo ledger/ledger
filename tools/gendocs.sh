@@ -13,7 +13,7 @@ case $1 in
     papersize='';; # US Letter is texinfo default
 esac
 
-# Use keg-only Mac Hombrew texinfo if installed.
+# Use keg-only Mac Homebrew texinfo if installed.
 # Since texi2pdf is a shell script itself executing texi2dvi
 # PATH is prepended with the path to correct texinfo scripts.
 if [ $(uname -s) = 'Darwin' ]; then
