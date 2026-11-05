@@ -182,6 +182,7 @@ public:
     HANDLER(price_exp_).report(out);
     HANDLER(recursive_aliases).report(out);
     HANDLER(no_aliases).report(out);
+    HANDLER(no_price_inference).report(out);
     HANDLER(strict).report(out);
     HANDLER(strict_commodity).report(out);
     HANDLER(value_expr_).report(out);
@@ -296,6 +297,10 @@ public:
   OPTION_(session_t, value_expr_, DO_() { parent->journal->value_expr = require_arg(str); });
   OPTION_(session_t, recursive_aliases, DO() { parent->journal->recursive_aliases = true; });
   OPTION_(session_t, no_aliases, DO() { parent->journal->no_aliases = true; });
+  /// Refuse a transaction that balances only by an inferred price between
+  /// two different commodities.
+  OPTION_(session_t, no_price_inference,
+          DO() { parent->journal->no_price_inference = true; });
 
   /// Lot matching policy for automatic commodity disposal: "fifo", "lifo", or "none".
   OPTION_CTOR(

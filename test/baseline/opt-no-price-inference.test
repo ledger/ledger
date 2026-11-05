@@ -1,0 +1,29 @@
+; Baseline test for --no-price-inference: a transaction whose postings
+; leave exactly two commodities and give no price is normally taken as
+; an exchange between them, and the rate inferred.  With this option it
+; is refused, so a posting in the wrong commodity cannot pass silently.
+
+2027/01/31 Tonnes against kWh, no price
+    Inventory:Raw                10 t
+    Grid:Supplied              -500 kWh
+
+test bal
+            -500 kWh  Grid:Supplied
+                10 t  Inventory:Raw
+--------------------
+            -500 kWh
+                10 t
+end test
+
+test bal --no-price-inference -> 1
+__ERROR__
+While parsing file "$FILE", line 8:
+While balancing transaction from "$FILE", lines 6-8:
+> 2027/01/31 Tonnes against kWh, no price
+>     Inventory:Raw                10 t
+>     Grid:Supplied              -500 kWh
+Unbalanced remainder is:
+            -500 kWh
+                10 t
+Error: Transaction does not balance: no price is given between t and kWh, and --no-price-inference refuses to infer one
+end test

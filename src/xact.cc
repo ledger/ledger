@@ -791,6 +791,22 @@ bool xact_base_t::finalize() {
         const bool y_has_lot_price = y->has_annotation() && y->annotation().price;
         const bool same_base = (&x->commodity().referent() == &y->commodity().referent());
         if (!(same_base && x_has_lot_price && !y_has_lot_price)) {
+          // Under --no-price-inference, two different commodities with no
+          // price between them are refused rather than taken as an
+          // exchange: an unpriced 10 t against -500 kWh is more likely a
+          // booking error than a conversion.  A lot price states the rate,
+          // and conversions declared with C reduce to one commodity before
+          // this point, so neither is affected.
+          if (journal && journal->no_price_inference && !same_base && !x_has_lot_price &&
+              !y_has_lot_price) {
+            add_error_context(item_context(*this, _("While balancing transaction")));
+            add_error_context(_("Unbalanced remainder is:"));
+            add_error_context(value_context(balance));
+            throw_(balance_error, _f("Transaction does not balance: no price is given between "
+                                     "%1% and %2%, and --no-price-inference refuses to infer one") %
+                                      x->commodity() % y->commodity());
+          }
+
           DEBUG("xact.finalize", "primary   amount = " << *x);
           DEBUG("xact.finalize", "secondary amount = " << *y);
 

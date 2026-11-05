@@ -354,7 +354,8 @@ void session_t::configure_journal() {
       &HANDLER(account_value_expr_), &HANDLER(check_in_file_order),
       &HANDLER(check_payees),        &HANDLER(commodity_value_expr_),
       &HANDLER(day_break),           &HANDLER(lot_matching_),
-      &HANDLER(no_aliases),          &HANDLER(pedantic),
+      &HANDLER(no_aliases),          &HANDLER(no_price_inference),
+      &HANDLER(pedantic),
       &HANDLER(pedantic_commodity),  &HANDLER(permissive),
       &HANDLER(recursive_aliases),   &HANDLER(strict),
       &HANDLER(strict_commodity),    &HANDLER(time_round_),
@@ -433,6 +434,7 @@ option_t<session_t>* session_t::lookup_option(const char* p) {
     break;
   case 'n':
     OPT(no_aliases);
+    else OPT(no_price_inference);
     break;
   case 'p':
     OPT(price_db_);

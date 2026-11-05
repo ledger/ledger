@@ -7721,6 +7721,15 @@ $ ledger -f drewr3.dat bal --no-total --master-account HUMBUG
 @item --no-aliases
 Ledger does not expand any aliases if this option is specified.
 
+@item --no-price-inference
+When a transaction leaves exactly two commodities and gives no price,
+Ledger normally takes it as an exchange and infers the rate between
+them.  With this option such a transaction is refused, so that a
+posting in the wrong commodity (tonnes against kWh, say) is reported
+rather than accepted as a conversion.  An explicit cost (@samp{@@} or
+@samp{@@@@}), a lot price, or a conversion declared with @code{C} is
+still accepted.
+
 @item --pedantic
 Accounts, tags or commodities not previously declared will cause errors.
 
@@ -8606,6 +8615,11 @@ Synonym for @samp{--period "monthly"}.
 
 @item --no-aliases
 Aliases are completely ignored.
+
+@item --no-price-inference
+Refuse a transaction that balances only by inferring a price between
+two different commodities.  See @ref{Error Checking and Calculation
+Options}.
 
 @item --no-color
 Suppress any color TTY output.
