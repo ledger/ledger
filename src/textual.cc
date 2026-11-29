@@ -216,9 +216,13 @@ std::streamsize instance_t::read_line(char*& line) {
       --char_start;
     }
 
-    const char* p = context.linebuf.c_str() + char_start;
-    boost::uint32_t cp = utf8::unchecked::next(p);
-    if (!is_unicode_whitespace(cp))
+    const char* p = context.linebuf.data() + char_start;
+    const char* end = context.linebuf.data() + len;
+    // Leave malformed suffixes untouched; only trim complete code points.
+    if (!utf8::is_valid(p, end))
+      break;
+    const auto cp = utf8::next(p, end);
+    if (p != end || !is_unicode_whitespace(cp))
       break;
     len = char_start;
   }

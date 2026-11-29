@@ -1,0 +1,14 @@
+; A trailing NO-BREAK SPACE and THIN SPACE are trimmed from the first payee.
+; The final é in the second payee is not whitespace and stays intact.
+2024/01/01 Café Bleu  
+    Assets:Checking    $10
+    Equity
+
+2024/01/02 Café
+    Assets:Checking    $5
+    Equity
+
+test reg Assets --format '%(payee)\n'
+Café Bleu
+Café
+end test
