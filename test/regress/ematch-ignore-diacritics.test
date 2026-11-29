@@ -1,6 +1,7 @@
 ; ==~ yields substrings of the text it matched, also when --ignore-diacritics
-; folds that text for the search: folding maps one code point to one, so
-; captures are re-sliced from the original by code-point offset.
+; folds that text for the search: captures are re-sliced from the original.
+; Use literals for multibyte characters that are not folded. Without ICU,
+; Boost's byte-oriented regex treats each byte as a character.
 
 2024/01/01 Café Bleu
     Assets:Bánk:Chécking    $10
@@ -15,12 +16,12 @@ test reg --ignore-diacritics Bánk --format '%(account ==~ /(.*)/)|%(payee ==~ /
 (Assets:Bánk:Chécking, Assets:Bánk:Chécking)|Café
 end test
 
-test reg Bánk --format '%(account ==~ /(.*)/)|%(payee ==~ /Caf./)\n'
+test reg Bánk --format '%(account ==~ /(.*)/)|%(payee ==~ /Café/)\n'
 (Assets:Bánk:Chécking, Assets:Bánk:Chécking)|Café
 (Assets:Bánk:Chécking, Assets:Bánk:Chécking)|Café
 end test
 
-test reg --ignore-diacritics Bank --format '%(account ==~ /B.nk:(Ch.cking)/)|%(payee ==~ /(..) (Cafe)?/)\n'
+test reg --ignore-diacritics Bank --format '%(account ==~ /B.nk:(Ch.cking)/)|%(payee ==~ /(f.|日本) (Cafe)?/)\n'
 (Bánk:Chécking, Chécking)|(fé , fé, )
 (Bánk:Chécking, Chécking)|(日本 Café, 日本, Café)
 end test
