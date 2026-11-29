@@ -311,6 +311,8 @@ static void record_lot(account_t::lot_inventory_t& inventory, const post_t& post
     held.erase(it);
 }
 
+account_t::lot_inventory_t::lot_inventory_t() = default;
+
 std::vector<account_lot_t> account_t::held_lots(const commodity_t& referent,
                                                 const std::vector<const post_t*>& pending) {
   if (!lot_inventory)

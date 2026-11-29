@@ -285,6 +285,7 @@ public:
 
   /// Lot holdings for --lot-matching, as held_lots() keeps them.
   struct lot_inventory_t {
+    lot_inventory_t();
     struct seen_t {
       std::optional<date_t> first_date; ///< Earliest dated posting of the lot.
       std::size_t sequence;             ///< Order in which the lot was first posted.

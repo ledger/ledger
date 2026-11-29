@@ -72,6 +72,7 @@
 
 #include <system.hh>
 #include <math.h>
+#include <cstdint>
 
 #include "amount.h"
 #include "commodity.h"
@@ -219,7 +220,7 @@ bool within_half_unit(mpq_srcptr quant, amount_t::precision_t places) {
 }
 
 /// How round_quantity() settles the digits it drops.
-enum class rounding_t { toward_zero, half_away_from_zero };
+enum class rounding_t : std::uint8_t { toward_zero, half_away_from_zero };
 
 /**
  * @brief Round @p quant in place to @p places decimals, toward zero or

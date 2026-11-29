@@ -993,7 +993,7 @@ value_t report_t::fn_market(call_scope_t& args) {
   // to be marked for display.
   if (arg0.is_sequence()) {
     value_t temp;
-    for (value_t elem : arg0.as_sequence()) {
+    for (const value_t& elem : arg0.as_sequence()) {
       value_t elem_result;
       if (!target_commodity.empty())
         elem_result = elem.exchange_commodities(target_commodity,

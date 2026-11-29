@@ -335,7 +335,7 @@ public:
   ~post_splitter() override { TRACE_DTOR(post_splitter); }
 
   void set_preflush_func(custom_flusher_t functor) { preflush_func = std::move(functor); }
-  void set_postflush_func(custom_flusher_t functor) { postflush_func = functor; }
+  void set_postflush_func(custom_flusher_t functor) { postflush_func = std::move(functor); }
 
   virtual void print_title(const value_t& val);
 
