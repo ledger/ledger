@@ -585,10 +585,10 @@ void instance_t::end_apply_directive(char* kind) {
     }
   }
 
-  if (!name.empty() && name != apply_stack.front().label)
+  const auto& label = apply_stack.front().label;
+  if (!name.empty() && name != label && !(name == "rate" && label == "fixed"))
     throw_(std::runtime_error,
-           _f("'end apply %1%' directive does not match 'apply %2%' directive") % name %
-               apply_stack.front().label);
+           _f("'end apply %1%' directive does not match 'apply %2%' directive") % name % label);
 
   if (std::holds_alternative<boost::optional<datetime_t>>(apply_stack.front().value)) {
     epoch = std::get<boost::optional<datetime_t>>(apply_stack.front().value);

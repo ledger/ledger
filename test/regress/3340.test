@@ -1,0 +1,39 @@
+apply rate CAD $0.90
+2025/01/01 First
+    Assets:Wallet    10 CAD
+    Equity
+end apply rate
+
+apply fixed CAD $0.80
+2025/01/02 Second
+    Assets:Wallet    10 CAD
+    Equity
+end apply rate
+
+apply rate CAD $0.70
+2025/01/03 Third
+    Assets:Wallet    10 CAD
+    Equity
+end apply fixed
+
+2025/01/04 Outside
+    Assets:Wallet    10 CAD
+    Equity
+
+test print
+2025/01/01 First
+    Assets:Wallet                       10 CAD {=$0.90}
+    Equity
+
+2025/01/02 Second
+    Assets:Wallet                       10 CAD {=$0.80}
+    Equity
+
+2025/01/03 Third
+    Assets:Wallet                       10 CAD {=$0.70}
+    Equity
+
+2025/01/04 Outside
+    Assets:Wallet                             10 CAD
+    Equity
+end test

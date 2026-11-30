@@ -2553,13 +2553,16 @@ Would result in all postings going into
 until an @samp{end apply account} directive was found.
 
 @item apply fixed
+@itemx apply rate
 @findex fixed
+@findex rate
 @cindex fixated prices
 @c instance_t::fixed_directive in textual.cc
 
 A fixed block is used to set fixated prices (@pxref{Fixated prices and
 costs}) for a series of transactions.  It's purely a typing saver, for
-use when entering many transactions with fixated prices.
+use when entering many transactions with fixated prices.  Either spelling
+can be closed with @samp{end apply fixed} or @samp{end apply rate}.
 
 Thus, the following:
 
