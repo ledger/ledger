@@ -615,10 +615,10 @@ void instance_t::end_apply_directive(char* kind) {
 
   // apply_rate_directive records both `apply rate` and `apply fixed` as
   // "fixed", so either spelling closes either block.
-  if (!name.empty() && (name == "rate" ? string("fixed") : name) != apply_stack.front().label)
+  const auto& label = apply_stack.front().label;
+  if (!name.empty() && name != label && !(name == "rate" && label == "fixed"))
     throw_(std::runtime_error,
-           _f("'end apply %1%' directive does not match 'apply %2%' directive") % name %
-               apply_stack.front().label);
+           _f("'end apply %1%' directive does not match 'apply %2%' directive") % name % label);
 
   pop_application();
 }

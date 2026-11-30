@@ -1,0 +1,13 @@
+; The statement balances follow file order. The last withdrawal has an
+; effective date before the first withdrawal (#3351).
+1994/01/01 Opening
+    Assets:Bank          7000 F = 7000 F
+    Equity:Opening
+
+1994/01/06 Withdrawal
+    Expenses:Cash         300 F
+    Assets:Bank                 = 6700 F
+
+1994/01/08=1994/01/04 Withdrawal
+    Expenses:Cash         300 F
+    Assets:Bank                 = 6400 F

@@ -1,0 +1,27 @@
+test -f $sourcepath/test/regress/3351.dat reg Assets:Bank --format '%(format_date(date, "%Y/%m/%d")) %(amount)\n'
+1994/01/01 7000 F
+1994/01/06 -300 F
+1994/01/08 -300 F
+end test
+
+; On January 4 the prior balance is 7000 F, so assigning 6400 F
+; requires a 600 F withdrawal, not the 300 F on the other posting.
+test -f $sourcepath/test/regress/3351.dat reg --effective -> 1
+__ERROR__
+While parsing file "$sourcepath/test/regress/3351.dat", line 13:
+While balancing transaction from "$sourcepath/test/regress/3351.dat", lines 11-13:
+> 1994/01/08=1994/01/04 Withdrawal
+>     Expenses:Cash         300 F
+>     Assets:Bank                 = 6400 F
+Unbalanced remainder is:
+              -300 F
+Amount to balance against:
+               300 F
+Error: Transaction does not balance
+end test
+
+test -f $sourcepath/test/regress/3351.dat reg Assets:Bank --effective --check-in-file-order --format '%(format_date(date, "%Y/%m/%d")) %(amount)\n'
+1994/01/01 7000 F
+1994/01/06 -300 F
+1994/01/04 -300 F
+end test
