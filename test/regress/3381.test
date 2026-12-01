@@ -1,0 +1,31 @@
+; Account assertions see the total after an automated inventory withdrawal.
+account Inventory:Raw
+    assert account("Inventory:Raw").total >= 0
+
+= /^Expenses:Use$/
+    Inventory:Raw     -1
+    Sources:Consumed   1
+
+2025/01/01 Opening
+    Inventory:Raw     5 t
+    Equity
+
+2025/01/02 Use
+    Expenses:Use      3 t
+    Equity
+
+2025/01/03 Use remainder
+    Expenses:Use      2 t
+    Equity
+
+test --args-only --now 2026/01/01 --end 2025/01/03 reg Inventory:Raw --format "%(amount) %(total)\n"
+5 t 5 t
+-3 t 2 t
+end test
+
+; A further generated withdrawal may bring the total exactly to zero.
+test --args-only --now 2026/01/01 reg Inventory:Raw --format "%(amount) %(total)\n"
+5 t 5 t
+-3 t 2 t
+-2 t 0 t
+end test
