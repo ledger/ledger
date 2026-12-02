@@ -1,0 +1,28 @@
+; An automated withdrawal greater than the available total is rejected.
+account Inventory:Raw
+    assert account("Inventory:Raw").total >= 0
+
+= /^Expenses:Use$/
+    Inventory:Raw     -1
+    Sources:Consumed   1
+
+2025/01/01 Opening
+    Inventory:Raw     5 t
+    Equity
+
+2025/01/02 Use
+    Expenses:Use      6 t
+    Equity
+
+test --args-only --now 2026/01/01 bal -> 1
+__ERROR__
+While parsing file "$FILE", line 15:
+While applying automated transaction from "$FILE", lines 2-3:
+> account Inventory:Raw
+>     assert account("Inventory:Raw").total >= 0
+While extending transaction from "$FILE", lines 13-15:
+> 2025/01/02 Use
+>     Expenses:Use      6 t
+>     Equity
+Error: Transaction assertion failed: ((account("Inventory:Raw").total) >= {0})
+end test

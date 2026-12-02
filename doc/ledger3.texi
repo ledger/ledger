@@ -2476,6 +2476,45 @@ With the above, any posting to @samp{Expenses:Food} outside the given
 date range will produce a warning.  Use @code{assert} instead of
 @code{check} to make it a hard error.
 
+An account assertion can also enforce a floor on an account's total.
+For example, this journal tracks one commodity in the leaf account
+@samp{Inventory:Raw} and lists transactions in date order.  The
+automated rule generates a withdrawal whenever it matches a posting to
+@samp{Expenses:Use} (@pxref{Automated Transactions}):
+
+@smallexample @c input:9E46045
+account Inventory:Raw
+    assert account("Inventory:Raw").total >= 0
+
+= /^Expenses:Use$/
+    Inventory:Raw     -1
+    Sources:Consumed   1
+
+2025/01/01 Opening
+    Inventory:Raw     5 t
+    Equity
+
+2025/01/02 Use
+    Expenses:Use      3 t
+    Equity
+@end smallexample
+
+The assertion is checked on the generated @samp{Inventory:Raw}
+posting.  The withdrawal of @samp{3 t} leaves a total of @samp{2 t}:
+
+@smallexample @c command:9E46045
+$ ledger --args-only --now 2026/01/01 -f doc.dat balance Inventory:Raw
+@end smallexample
+@smallexample @c output:9E46045
+                 2 t  Inventory:Raw
+@end smallexample
+
+Changing the @samp{3 t} use to @samp{6 t} causes the assertion to fail.
+In contrast, @code{assert amount >= 0} tests the individual posting and
+would reject even the permitted @samp{-3 t} withdrawal.  This assertion
+is attached to @samp{Inventory:Raw}; it does not forbid negative
+quantities in balancing counterparties.
+
 The @code{eval} directive evaluates the value expression in the
 context of the account at the time of definition.  At the moment this
 has little value.
