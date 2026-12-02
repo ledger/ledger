@@ -1047,6 +1047,12 @@ $20.00         ; currency: twenty US dollars
 50 EUR         ; currency: 50 Euros (or use appropriate symbol)
 @end smallexample
 
+Three commodity symbols are built in: @samp{s}, @samp{m} and @samp{h}
+(seconds, minutes and hours).  Ledger converts between them, so avoid
+using them for your own units, such as @samp{h} for labour hours; pick a
+distinct symbol like @samp{hrs} instead.  @xref{Commodity equivalences},
+for how such conversions work.
+
 Ledger will examine the first use of any commodity to determine how
 that commodity should be printed on reports.  It pays attention to
 whether the name of commodity was separated from the amount, whether
