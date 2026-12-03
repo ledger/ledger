@@ -1034,15 +1034,26 @@ void account_t::xdata_t::details_t::update(post_t& post, const date_t& today, bo
  * and account-total for each account that satisfies @p pred.  Used by the
  * XML output handler.
  */
+string account_xml_id(const account_t& acct) {
+  // The id was the account's address, which differs on every run and made
+  // XML output impossible to compare or hash.  A hash of the full name is
+  // stable, and distinct for distinct accounts in practice.
+  uint64_t hash = 0xcbf29ce484222325ULL;
+  for (const unsigned char ch : acct.fullname()) {
+    hash ^= ch;
+    hash *= 0x100000001b3ULL;
+  }
+  std::ostringstream buf;
+  buf.width(16);
+  buf.fill('0');
+  buf << std::hex << hash;
+  return buf.str();
+}
+
 void put_account(property_tree::ptree& st, const account_t& acct,
                  const function<bool(const account_t&)>& pred) {
   if (pred(acct)) {
-    std::ostringstream buf;
-    buf.width(sizeof(intptr_t) * 2);
-    buf.fill('0');
-    buf << std::hex << reinterpret_cast<intptr_t>(&acct);
-
-    st.put("<xmlattr>.id", buf.str());
+    st.put("<xmlattr>.id", account_xml_id(acct));
 
     st.put("name", acct.name);
     st.put("fullname", acct.fullname());

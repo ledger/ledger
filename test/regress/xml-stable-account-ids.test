@@ -1,0 +1,20 @@
+; The xml report identifies each account with an id attribute, and each
+; posting refers to its account by that id.  The id was the account's
+; memory address, so the same journal gave different XML on every run
+; and two runs could not be compared or hashed.  The id is now derived
+; from the account's full name: the same on every run, and a posting's
+; ref still equals its account's id.
+
+2015/01/01 First
+    Expenses:Food    $10.00
+    Assets:Cash
+
+test xml | grep -oE ' (id|ref)="[0-9a-f]+"'
+ id="cbf29ce484222325"
+ id="2ea91b543c17d318"
+ id="cdeaf25b1b4dd179"
+ id="cfadf8e99ce7ae1c"
+ id="95652639932ce9c2"
+ ref="95652639932ce9c2"
+ ref="cdeaf25b1b4dd179"
+end test

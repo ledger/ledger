@@ -1060,13 +1060,7 @@ void put_post(property_tree::ptree& st, const post_t& post) {
 
   if (post.account) {
     property_tree::ptree& t(st.put("account", ""));
-
-    std::ostringstream buf;
-    buf.width(sizeof(intptr_t) * 2);
-    buf.fill('0');
-    buf << std::hex << reinterpret_cast<intptr_t>(post.account);
-
-    t.put("<xmlattr>.ref", buf.str());
+    t.put("<xmlattr>.ref", account_xml_id(*post.account));
     t.put("name", post.account->fullname());
   }
 

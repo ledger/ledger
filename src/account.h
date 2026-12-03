@@ -548,6 +548,14 @@ public:
 
 std::ostream& operator<<(std::ostream& out, const account_t& account);
 
+/**
+ * @brief The id that identifies an account in XML output.
+ *
+ * Derived from the account's full name (64-bit FNV-1a, as 16 hex digits),
+ * so it is the same on every run and a posting's ref matches its account.
+ */
+string account_xml_id(const account_t& acct);
+
 /** @brief Serialize an account and its children to a Boost property tree (XML output). */
 void put_account(property_tree::ptree& pt, const account_t& acct,
                  const function<bool(const account_t&)>& pred);
