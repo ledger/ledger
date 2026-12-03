@@ -141,6 +141,16 @@ than 3.10):
         boost-test cmake doxygen git gmp-devel libedit-devel \
         mpfr-devel python3-devel texinfo tzdata
 
+### openSUSE
+
+You can install all required build dependencies under openSUSE using the
+following command:
+
+    $ sudo zypper install boost-devel cmake doxygen git gmp-devel \
+        libboost_date_time-devel libboost_iostreams-devel \
+        libboost_python3-devel libboost_regex-devel libboost_test-devel \
+        libedit-devel mpfr-devel python3-devel texinfo timezone
+
 ## Building
 
 The next step is preparing your environment for building.  While you can use
