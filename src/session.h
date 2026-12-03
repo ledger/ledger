@@ -299,8 +299,7 @@ public:
   OPTION_(session_t, no_aliases, DO() { parent->journal->no_aliases = true; });
   /// Refuse a transaction that balances only by an inferred price between
   /// two different commodities.
-  OPTION_(session_t, no_price_inference,
-          DO() { parent->journal->no_price_inference = true; });
+  OPTION_(session_t, no_price_inference, DO() { parent->journal->no_price_inference = true; });
 
   /// Lot matching policy for automatic commodity disposal: "fifo", "lifo", or "none".
   OPTION_CTOR(

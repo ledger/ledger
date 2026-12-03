@@ -350,16 +350,22 @@ value_t session_t::fn_lot_tag(call_scope_t& args) {
 /*--- Journal Options ---*/
 
 void session_t::configure_journal() {
-  option_t<session_t>* const journal_options[] = {
-      &HANDLER(account_value_expr_), &HANDLER(check_in_file_order),
-      &HANDLER(check_payees),        &HANDLER(commodity_value_expr_),
-      &HANDLER(day_break),           &HANDLER(lot_matching_),
-      &HANDLER(no_aliases),          &HANDLER(no_price_inference),
-      &HANDLER(pedantic),
-      &HANDLER(pedantic_commodity),  &HANDLER(permissive),
-      &HANDLER(recursive_aliases),   &HANDLER(strict),
-      &HANDLER(strict_commodity),    &HANDLER(time_round_),
-      &HANDLER(value_expr_)};
+  option_t<session_t>* const journal_options[] = {&HANDLER(account_value_expr_),
+                                                  &HANDLER(check_in_file_order),
+                                                  &HANDLER(check_payees),
+                                                  &HANDLER(commodity_value_expr_),
+                                                  &HANDLER(day_break),
+                                                  &HANDLER(lot_matching_),
+                                                  &HANDLER(no_aliases),
+                                                  &HANDLER(no_price_inference),
+                                                  &HANDLER(pedantic),
+                                                  &HANDLER(pedantic_commodity),
+                                                  &HANDLER(permissive),
+                                                  &HANDLER(recursive_aliases),
+                                                  &HANDLER(strict),
+                                                  &HANDLER(strict_commodity),
+                                                  &HANDLER(time_round_),
+                                                  &HANDLER(value_expr_)};
   for (option_t<session_t>* opt : journal_options) {
     if (!*opt)
       continue;
