@@ -1069,6 +1069,14 @@ Shorthand for
 .Fl \-period Ar monthly .
 .It Fl \-no-aliases
 Aliases are completely ignored.
+.It Fl \-no-price-inference
+Refuse a transaction that balances only by inferring a price between two
+different commodities, such as an unpriced posting in tonnes against one
+in kWh.  Give the price with
+.Sy @
+or
+.Sy @@ ,
+or a lot price, to accept it.
 .It Fl \-no-color
 Suppress any color TTY output.
 .It Fl \-no-pager

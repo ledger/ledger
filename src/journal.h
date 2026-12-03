@@ -169,6 +169,7 @@ public:
   int time_round;           ///< Round timelog durations up to this many seconds (0 = no rounding).
   bool recursive_aliases;   ///< If true, alias expansion repeats until no more aliases match.
   bool no_aliases;          ///< If true, all alias expansion is suppressed.
+  bool no_price_inference;  ///< If true, refuse to infer a price between two unpriced commodities.
   bool check_in_file_order; ///< If true, balance assertions/assignments use file order, not date
                             ///< order.
   lot_policy_t lot_matching_policy =

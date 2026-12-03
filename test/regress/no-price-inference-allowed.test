@@ -1,0 +1,37 @@
+; --no-price-inference refuses only a rate Ledger would infer between two
+; different commodities.  An explicit cost, a lot price, a conversion
+; declared with C, and an amount left for Ledger to fill in all still
+; balance, and so does a transaction in one commodity.
+
+C 1.00 t = 1000 kg
+
+2027/01/02 Explicit cost
+    Inventory:Raw               100 t @ $80.00
+    Liabilities:Supplier     $-8000.00
+
+2027/01/03 Lot price
+    Assets:Brokerage             10 AAPL {$50.00}
+    Assets:Cash               $-500.00
+
+2027/01/04 Declared conversion
+    Inventory:Raw              1.5 t
+    Inventory:Scrap          -1500 kg
+
+2027/01/05 Amount left to fill in
+    Inventory:Raw                 5 t @ $80.00
+    Liabilities:Supplier
+
+test bal --no-price-inference
+            $-500.00
+             10 AAPL  Assets
+             10 AAPL    Brokerage
+            $-500.00    Cash
+            105.00 t  Inventory
+            106.50 t    Raw
+             -1.50 t    Scrap
+           $-8400.00  Liabilities:Supplier
+--------------------
+           $-8900.00
+             10 AAPL
+            105.00 t
+end test
