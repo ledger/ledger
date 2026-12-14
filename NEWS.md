@@ -245,6 +245,19 @@ components with their standard-library equivalents.
   the `C` directive interaction with `-X` (#1066), and
   crash-when-empty-commodity in `getquote` (#1869)
 
+- Reject a `C` directive without a commodity on each side (#3261): equating a
+  commodity with a bare number merged the two, and reports showed the
+  commodity's amounts without its symbol or number format, whichever side the
+  bare number stood on.  To report amounts without their symbol, transform
+  them at report time instead, as with `--amount 'quantity(amount)'` in a
+  single-commodity journal
+
+- Detect every cycle a `C` directive would close (#1065): a commodity
+  converted into itself, directly, through an alias or from an annotated
+  form, failed an assertion or linked the commodity to itself, and a cycle
+  closed through annotated forms ran amounts round the chain into numbers
+  like 2^100
+
 - Add `--decimal-places` to limit display precision (#797), accept an optional
   precision argument in `round()` (#628), and add `--round`, the counterpart
   of `--unround`, which rounds each posting to its commodity's precision
@@ -787,6 +800,11 @@ components with their standard-library equivalents.
 - Remove the Python 2 `__unicode__` methods from `Account`, `Amount`,
   `Balance`, `Commodity` and `Value`; Python 3's `str()` calls `__str__`,
   which returns the same text
+
+- Raise `ValueError` when a Python `Commodity`'s `smaller` or `larger` link is
+  set to an amount without a commodity, which a `C` directive may no longer
+  create either (#3261); unreducing an annotated amount through such a link
+  crashed
 
 ### New Commands and Directives
 
