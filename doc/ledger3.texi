@@ -6000,7 +6000,13 @@ command also takes a list of optional regexes, which will cause only
 those postings which match in some way to be printed.
 
 The @command{print} command can be a handy way to clean up a ledger
-file whose formatting has gotten out of hand.
+file whose formatting has gotten out of hand.  Note that it
+reconstructs the selected transactions, not the full source file:
+file-level comments and directives such as @code{commodity} or
+@code{include} are not preserved, so neither @command{print} nor
+@command{print --raw} is a lossless journal formatter.  The
+@option{--raw} option applies to the
+selected transaction text, not to the entire file.
 
 @node Reports in other Formats, Reports about your Journals, Primary Financial Reports, Reporting Commands
 @section Reports in other Formats
