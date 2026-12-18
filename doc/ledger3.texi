@@ -6774,6 +6774,18 @@ parsed by Ledger.  This is useful for generating and tidying up
 pricedb database files.  The @option{--latest} option works with
 @command{pricedb} as well.
 
+Both commands list only prices dated at or before the current moment,
+as set by @option{--now}.  A future @code{P} directive is therefore
+omitted until @option{--now} is advanced past its date, even though a
+historical valuation (for example @command{register -H}) can already
+use that price for a future-dated posting.  An empty listing may thus
+mean the quotes are future-dated rather than missing:
+
+@smallexample
+$ ledger --now 2026/01/01 -f prices.dat pricedb   # no output
+$ ledger --now 2028/01/01 -f prices.dat pricedb   # lists the 2027 price
+@end smallexample
+
 Use @option{--both-directions} with @command{pricedb} to emit each
 price entry in both the forward and reverse directions.  For example,
 if a price ``EUR 1.20 USD'' exists, the output will also include the
