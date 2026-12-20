@@ -392,8 +392,8 @@ class CalcStyles(object):
         self.property_cell_bg_color = 'default' # Cell Background Default
         self.property_cell_bg_image = 'none'    # Cell Background Default
         self.property_cell_fontsize = '10'      # Cell Font Size Default
-        self.property_cell_valign = 'default'    # Vertial Alignment Default
-        self.property_cell_halign = 'default'    # Horizantal Alignment Default
+        self.property_cell_valign = 'default'    # Vertical Alignment Default
+        self.property_cell_halign = 'default'    # Horizontal Alignment Default
         self.cardinal = ['top', 'right', 'bottom', 'left'] # four cardinal
         self.property_cell_border = [False, False, False, False]
         self.property_cell_padding = [False, False, False, False]
@@ -1134,7 +1134,7 @@ class Calc(object):
                     count_num = int(count_alpha)
             # I am not sure what to do if we do not have a string pending
             if self.parser_cell_string_pending:
-                # Append the currect number of spaces to the end
+                # Append the correct number of spaces to the end
                 self.parser_cell_string_line = "%s%s" % (self.parser_cell_string_line, ' ' * count_num)
 
         if self.parser_element == 'text:tab-stop':
