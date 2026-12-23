@@ -931,6 +931,7 @@ class changed_value_posts : public item_handler<post_t> {
   value_t cost_total;               ///< Sum of cost_baseline() over the postings (value_from_cost).
   value_t repriced_total;           ///< Total after repricing (set by output_revaluation).
   value_t unrealized_gain;          ///< Unrealized gain gathered so far (balance reports).
+  value_t booked_gain;              ///< Gain booked by earlier flushes (balance reports).
   temporaries_t temps;              ///< Temporary storage for synthetic revaluation postings.
   account_t* revalued_account;      ///< The <Revalued> account for register revaluations.
   account_t* gains_equity_account;  ///< Equity account for unrealized gains.
@@ -967,6 +968,7 @@ public:
 
   void output_value_change(post_t& post, const date_t& date, const value_t& diff);
   void output_revaluation(post_t& post, const date_t& current);
+  void output_final_revaluation(post_t& post);
   void output_unrealized_gain(post_t& post);
   void output_intermediate_prices(post_t& post, const date_t& current);
 
@@ -984,6 +986,7 @@ public:
     last_total = value_t();
     cost_total = value_t();
     unrealized_gain = value_t();
+    booked_gain = value_t();
 
     temps.clear();
     item_handler<post_t>::clear();
