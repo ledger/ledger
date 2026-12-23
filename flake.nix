@@ -95,6 +95,7 @@
           "-DBUILD_DOCS:BOOL=ON"
           "-DUSE_PYTHON:BOOL=${if usePython then "ON" else "OFF"}"
           "-DUSE_GPGME:BOOL=${if gpgmeSupport then "ON" else "OFF"}"
+          "-DLedger_VERSION_REVISION=${self.shortRev or "dirty"}"
         ] ++ lib.optionals usePython [
           # Install the Python module into our own 'py' output rather than the
           # read-only Python store path.

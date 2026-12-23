@@ -209,12 +209,7 @@ public:
   /// Print the Ledger version string, including build type and optional
   /// feature support (GPG, Python), to the given output stream.
   void show_version_info(std::ostream& out) {
-    out << "Ledger " << Ledger_VERSION_MAJOR << '.' << Ledger_VERSION_MINOR << '.'
-        << Ledger_VERSION_PATCH;
-    if (Ledger_VERSION_PRERELEASE != nullptr)
-      out << Ledger_VERSION_PRERELEASE;
-    if (std::strlen(Ledger_VERSION_DATE) > 0)
-      out << '-' << Ledger_VERSION_DATE;
+    out << "Ledger " << Ledger_VERSION_STRING;
     if (std::strlen(Ledger_BUILD_TYPE) > 0)
       out << " (" << Ledger_BUILD_TYPE << ')';
     out << _(", the command-line accounting tool");
