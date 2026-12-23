@@ -897,6 +897,10 @@ components with their standard-library equivalents.
   ELF loaders read as the current directory, so that importing `ledger` no
   longer searches the working directory for shared libraries (#3229)
 
+- Show a `-dev` version instead of the last release's date in `--version`
+  output of builds made between releases; `-DLedger_VERSION_REVISION=<rev>`
+  adds the source revision, which the Nix build now passes (#3377)
+
 ### Testing and Coverage
 
 - Add 419 new regression tests (#2832, #2728) and regression tests for 153

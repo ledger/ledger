@@ -141,6 +141,12 @@ add_test(NAME CheckCPackSourceIgnore
     -DCONFIG=${CMAKE_BINARY_DIR}/CPackSourceConfig.cmake
     -DSOURCE_DIR=${PROJECT_SOURCE_DIR}
     -P ${PROJECT_SOURCE_DIR}/test/CheckCPackSourceIgnore.cmake)
+add_test(NAME CheckVersionString
+  COMMAND ${CMAKE_COMMAND}
+    -DSOURCE_DIR=${PROJECT_SOURCE_DIR}
+    -DLEDGER=$<TARGET_FILE:ledger>
+    -DEXPECTED=${Ledger_VERSION_STRING}
+    -P ${PROJECT_SOURCE_DIR}/test/CheckVersionString.cmake)
 if(Python_EXECUTABLE)
   # Each configure-guard case reconfigures a scratch copy of this build.
   add_ledger_script_test(NAME CheckConfigureErrors

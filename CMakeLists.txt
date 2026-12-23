@@ -70,6 +70,8 @@ option(USE_SANITIZERS "Enable AddressSanitizer and UndefinedBehaviorSanitizer" O
 option(BUILD_LIBRARY "Build and install Ledger as a library" ON)
 option(BUILD_DOCS "Build and install documentation" OFF)
 option(BUILD_WEB_DOCS "Build version of documentation suitable for viewing online" OFF)
+set(Ledger_VERSION_REVISION "" CACHE STRING
+  "Short source revision shown by --version in development builds (e.g. 81c26c7b)")
 
 if(CMAKE_BUILD_TYPE STREQUAL "Debug")
   set(DEBUG_MODE 1)
@@ -484,6 +486,9 @@ else()
 endif()
 
 set(Ledger_BUILD_TYPE "${CMAKE_BUILD_TYPE}")
+
+include(LedgerVersionString)
+ledger_version_string(Ledger_VERSION_STRING)
 
 configure_file(
   ${PROJECT_SOURCE_DIR}/src/ledger.hh.in
