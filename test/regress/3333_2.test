@@ -1,0 +1,91 @@
+; Regression test for issue #3333: with --group-by-cumulative, each group of
+; `bal -V --unrealized` booked the unrealized gain of the earlier groups
+; again, on top of the one the equity accounts already held, so the report
+; did not balance.
+
+2024-01-01 Alpha
+    Assets:Broker    10 ABC @ $10.00
+    Assets:Cash
+
+2024-01-02 Bravo
+    Assets:Broker    5 ABC @ $12.00
+    Assets:Cash
+
+2024-01-03 Charlie
+    Expenses:Food    $20.00
+    Assets:Cash
+
+P 2024-02-01 ABC $15.00
+
+test bal -V --unrealized --group-by payee --group-by-cumulative --now 2024/06/01
+Alpha
+              $50.00  Assets
+             $150.00    Broker
+            $-100.00    Cash
+             $-50.00  Equity:Unrealized Gains
+--------------------
+                   0
+
+Bravo
+              $65.00  Assets
+             $225.00    Broker
+            $-160.00    Cash
+             $-65.00  Equity
+             $-65.00    Unrealized Gains
+--------------------
+                   0
+
+Charlie
+              $45.00  Assets
+             $225.00    Broker
+            $-180.00    Cash
+             $-65.00  Equity
+             $-65.00    Unrealized Gains
+              $20.00  Expenses
+              $20.00    Food
+--------------------
+                   0
+end test
+
+; The last group above has the totals of the report without groups.
+test bal -V --unrealized --now 2024/06/01
+              $45.00  Assets
+             $225.00    Broker
+            $-180.00    Cash
+             $-65.00  Equity:Unrealized Gains
+              $20.00  Expenses:Food
+--------------------
+                   0
+end test
+
+; -G books its gains by revaluing the total between postings instead.
+test bal -G --unrealized --group-by payee --group-by-cumulative --now 2024/06/01
+Alpha
+              $50.00  Assets:Broker
+             $-50.00  Equity:Unrealized Gains
+--------------------
+                   0
+
+Bravo
+              $65.00  Assets
+              $65.00    Broker
+             $-45.00  Equity
+             $-45.00    Unrealized Gains
+--------------------
+              $20.00
+
+Charlie
+              $65.00  Assets
+              $65.00    Broker
+             $-45.00  Equity
+             $-45.00    Unrealized Gains
+--------------------
+              $20.00
+end test
+
+test bal -G --unrealized --now 2024/06/01
+              $65.00  Assets:Broker
+             $-45.00  Equity:Unrealized Gains
+--------------------
+              $20.00
+end test

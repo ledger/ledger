@@ -546,6 +546,10 @@ components with their standard-library equivalents.
 - Fix `balance --group-by` printing nothing when combined with `--payee`,
   `--account` or `--date` (#3207)
 
+- Fix `balance --group-by` with `--unrealized` and a valuation option such as
+  `-V` or `-X` stopping after the first group with "Could not find scope"
+  (#3333)
+
 - `--no-revalued` now cancels the revaluation that `-V`, `-B`, `-G` and the
   options implying them turn on, wherever it appears on the command line;
   given before them, it was turned back on (#3196)

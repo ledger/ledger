@@ -1228,7 +1228,7 @@ void changed_value_posts::flush() {
         output_intermediate_prices(*last_post, report.terminus.date());
       last_total =
           calc_as_of(report, *last_post, report.terminus.date(), total_expr, nullptr, &cost_total);
-      output_revaluation(*last_post, report.terminus.date());
+      output_final_revaluation(*last_post);
     }
     last_post = nullptr;
   } else if (last_post && books_from_basis()) {
@@ -1243,7 +1243,7 @@ void changed_value_posts::flush() {
       // (issue #984).
       if (!for_accounts_report && !suppress_for_plot)
         output_intermediate_prices(*last_post, report.terminus.date());
-      output_revaluation(*last_post, report.terminus.date());
+      output_final_revaluation(*last_post);
     }
     last_post = nullptr;
   }
@@ -1341,6 +1341,28 @@ void changed_value_posts::output_revaluation(post_t& post, const date_t& date) {
     if (value_t diff = repriced_total - last_total)
       output_value_change(post, date, diff);
   }
+}
+
+/**
+ * Revalue the running total to the report's terminus date, at a flush.
+ *
+ * With --group-by-cumulative a balance report flushes once per group and is
+ * not cleared in between: the running total takes in the earlier groups, and
+ * the equity accounts still hold the gains booked for them.  Only what those
+ * gains do not cover is booked, so that no gain is counted once per group.
+ */
+void changed_value_posts::output_final_revaluation(post_t& post) {
+  const date_t terminus(report.terminus.date());
+  if (!for_accounts_report || last_total.is_null()) {
+    output_revaluation(post, terminus);
+    return;
+  }
+
+  const value_t start_total(last_total);
+  if (!booked_gain.is_null())
+    last_total += booked_gain;
+  output_revaluation(post, terminus);
+  booked_gain = repriced_total - start_total;
 }
 
 /**
