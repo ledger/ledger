@@ -711,12 +711,19 @@ struct accounts_flusher {
   accounts_flusher(acct_handler_ptr _handler, report_t& _report)
       : handler(std::move(_handler)), report(_report) {}
 
-  void operator()(const value_t&) {
+  /// Makes the report's value expressions bind their identifiers afresh on
+  /// next use.  A posting and an account define names such as `total`
+  /// differently, and a compiled expression keeps the definition it found.
+  void mark_uncompiled() {
     report.HANDLER(amount_).expr.mark_uncompiled();
     report.HANDLER(total_).expr.mark_uncompiled();
     report.HANDLER(display_amount_).expr.mark_uncompiled();
     report.HANDLER(display_total_).expr.mark_uncompiled();
     report.HANDLER(revalued_total_).expr.mark_uncompiled();
+  }
+
+  void operator()(const value_t&) {
+    mark_uncompiled();
 
     optional<predicate_t> pred;
     if (report.HANDLED(display_)) {
@@ -735,6 +742,10 @@ struct accounts_flusher {
                                     report.HANDLED(flat));
       pass_down_accounts<sorted_accounts_iterator>(handler, iter, pred, &report);
     }
+
+    // With --group-by the next group's postings come after this walk, and
+    // changed_value_posts evaluates these expressions against them (#3333).
+    mark_uncompiled();
 
     // The next cumulative group adds to these totals; walk_posts clears xdata otherwise.
     if (report.HANDLED(group_by_cumulative))

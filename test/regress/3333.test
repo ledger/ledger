@@ -1,0 +1,103 @@
+; Regression test for issue #3333: `bal -V --unrealized --group-by` printed
+; its first group and then stopped with "Could not find scope".
+;
+; The walk over the accounts that ends each group compiles the --total and
+; --display-total expressions against an account.  They stayed bound to it,
+; and --unrealized evaluates them against the postings of the next group.
+
+2024-01-01 Alpha
+    Assets:Broker    10 ABC @ $10.00
+    Assets:Cash
+
+2024-01-02 Bravo
+    Assets:Broker    5 ABC @ $12.00
+    Assets:Cash
+
+2024-01-03 Charlie
+    Expenses:Food    $20.00
+    Assets:Cash
+
+P 2024-02-01 ABC $15.00
+
+test bal -V --unrealized --group-by payee --now 2024/06/01
+Alpha
+              $50.00  Assets
+             $150.00    Broker
+            $-100.00    Cash
+             $-50.00  Equity:Unrealized Gains
+--------------------
+                   0
+
+Bravo
+              $15.00  Assets
+              $75.00    Broker
+             $-60.00    Cash
+             $-15.00  Equity:Unrealized Gains
+--------------------
+                   0
+
+Charlie
+             $-20.00  Assets:Cash
+              $20.00  Expenses:Food
+--------------------
+                   0
+end test
+
+; -G reads the --revalued-total expression, and cleared has totals of its own.
+test bal -G --unrealized --group-by payee --now 2024/06/01
+Alpha
+              $50.00  Assets:Broker
+             $-50.00  Equity:Unrealized Gains
+--------------------
+                   0
+
+Bravo
+              $15.00  Assets:Broker
+             $-15.00  Equity:Unrealized Gains
+--------------------
+                   0
+end test
+
+test cleared -V --unrealized --group-by payee --now 2024/06/01
+Alpha
+          $50.00                   0                 Assets
+         $150.00                   0                   Broker
+        $-100.00                   0                   Cash
+         $-50.00                                     Equity:Unrealized Gains
+----------------  ------------------    ---------
+               0                   0             
+
+Bravo
+          $15.00                   0                 Assets
+          $75.00                   0                   Broker
+         $-60.00                   0                   Cash
+         $-15.00                                     Equity:Unrealized Gains
+----------------  ------------------    ---------
+               0                   0             
+
+Charlie
+         $-20.00                   0                 Assets:Cash
+          $20.00                   0                 Expenses:Food
+----------------  ------------------    ---------
+               0                   0             
+end test
+
+; Without a clear() between the groups, --display-total stayed bound as well.
+test bal -V --unrealized --group-by payee --group-by-cumulative --now 2024/06/01 Expenses Cash
+Alpha
+            $-100.00  Assets:Cash
+
+Bravo
+            $-160.00  Assets
+            $-160.00    Cash
+--------------------
+            $-160.00
+
+Charlie
+            $-180.00  Assets
+            $-180.00    Cash
+              $20.00  Expenses
+              $20.00    Food
+--------------------
+            $-160.00
+end test
