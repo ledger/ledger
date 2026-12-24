@@ -206,6 +206,12 @@ if(Python_EXECUTABLE)
     SCRIPT ${PROJECT_SOURCE_DIR}/test/regress/3294.py
     ARGS $<TARGET_FILE:ledger>)
 
+  # Regression test for GitHub issue #3338: --file in a journal must not
+  # segfault while read_data() is iterating the file list.
+  add_ledger_script_test(NAME RegressPyTest_3338
+    SCRIPT ${PROJECT_SOURCE_DIR}/test/regress/3338.py
+    ARGS $<TARGET_FILE:ledger>)
+
   # An include through a directory that may be searched but not listed reads
   # the file, as -f does.  Like 3294.py it runs ledger itself, because it must
   # set directory permissions, which the .test harness cannot.
