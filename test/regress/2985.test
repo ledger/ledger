@@ -19,9 +19,11 @@
     Assets:Checking                     $123
     Income:Payroll
 
+; The March collapsed row belongs to <Total>, not Allocation:Cash. The April
+; cash row still contributes to the accumulated total.
 test reg --no-pager --collapse --plot-total-format "%(account('Allocation:Cash').total)\n" -J --monthly ^Allocation:
 $123
 $246
 $246
-$246
+$369
 end test

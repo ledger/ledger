@@ -103,14 +103,20 @@ void temporaries_t::clear() {
   // outlives the postings a filter clears, under --group-by from one group
   // to the next.
   std::map<account_t*, std::set<post_t*>> account_posts;
+  std::map<account_t*, std::set<post_t*>> reported_posts;
 
   for (post_t& post : post_temps) {
     if (!post.xact->has_flags(ITEM_TEMP))
       post.xact->remove_post(&post);
 
-    if (post.account)
+    if (post.account) {
       account_posts[post.account].insert(&post);
+      if (post.reported_account() != post.account)
+        reported_posts[post.reported_account()].insert(&post);
+    }
   }
+  for (const auto& [account, posts] : reported_posts)
+    account->forget_visited_posts(posts);
   for (const auto& [account, posts] : account_posts)
     account->remove_posts(posts);
 

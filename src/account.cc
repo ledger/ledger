@@ -200,6 +200,29 @@ void invalidate_xdata_cache(account_t* account) {
   }
 }
 
+void account_t::visit_post(post_t& post) {
+  xdata_t& data = xdata();
+  data.add_flags(ACCOUNT_EXT_VISITED);
+
+  // A sort can buffer postings already attached to the account. Once amount()
+  // has scanned either list, a new visit may be behind its cursor (#3393).
+  if (data.self_details.last_post || data.self_details.last_reported_post)
+    data.pending_visited_posts.push_back(&post);
+
+  // A cached ancestor total includes this account's cached family total.
+  if (data.family_details.calculated)
+    invalidate_xdata_cache(this);
+}
+
+void account_t::forget_visited_posts(const std::set<post_t*>& doomed) {
+  if (!xdata_)
+    return;
+  auto& pending = xdata_->pending_visited_posts;
+  pending.erase(std::remove_if(pending.begin(), pending.end(),
+                               [&doomed](post_t* post) { return doomed.count(post) != 0; }),
+                pending.end());
+}
+
 void account_t::add_post(post_t* post) {
   posts.push_back(post);
 
@@ -238,6 +261,8 @@ void account_t::apply_deferred_posts() {
 
 bool account_t::remove_post(post_t* post) {
   running_total_.reset();
+  if (post->has_xdata() && post->xdata().account && post->xdata().account != this)
+    post->xdata().account->forget_visited_posts({post});
 
   // It's possible that 'post' wasn't yet in this account, but try to
   // remove it anyway.  This can happen if there is an error during
@@ -256,8 +281,7 @@ bool account_t::remove_post(post_t* post) {
 
   // Invalidate cached iterators
   if (xdata_) {
-    xdata_->self_details.last_post = std::nullopt;
-    xdata_->self_details.last_reported_post = std::nullopt;
+    xdata_->reset_post_cursors();
     invalidate_xdata_cache(this);
   }
 
@@ -282,8 +306,7 @@ void account_t::remove_posts(const std::set<post_t*>& doomed) {
 
   // Invalidate cached iterators
   if (xdata_) {
-    xdata_->self_details.last_post = std::nullopt;
-    xdata_->self_details.last_reported_post = std::nullopt;
+    xdata_->reset_post_cursors();
     invalidate_xdata_cache(this);
   }
   lot_inventory.reset();
@@ -799,8 +822,7 @@ void account_t::clear_display_state() {
     // beginning.  Posts already marked POST_EXT_CONSIDERED will be
     // skipped, but newly visited posts anywhere in the list will be
     // picked up.
-    xdata_->self_details.last_post = std::nullopt;
-    xdata_->self_details.last_reported_post = std::nullopt;
+    xdata_->reset_post_cursors();
 
     xdata_->sort_values.clear();
   }
@@ -843,39 +865,33 @@ value_t account_t::amount(bool real_only, expr_t* expr /*= nullptr*/) const {
   value_t total_, real_total_;
   value_t& total = expr ? total_ : xdata_->self_details.total;
   value_t& real_total = expr ? real_total_ : xdata_->self_details.real_total;
-  posts_list::const_iterator i =
-      !expr && xdata_->self_details.last_post ? *xdata_->self_details.last_post : posts.begin();
 
-  bool reported = false;
-  for (;; i++) {
-    if (i == posts.end()) {
-      // when we reach the end of normal posts, then iterate reported_posts
-      i = !expr && xdata_->self_details.last_reported_post
-              ? *xdata_->self_details.last_reported_post
-              : xdata_->reported_posts.begin();
-      reported = true;
-    }
-    if (i == xdata_->reported_posts.end())
-      break;
+  auto consider = [&](post_t* post) {
+    if (!post->xdata().has_flags(POST_EXT_VISITED))
+      return;
+    if (!expr && post->xdata().has_flags(POST_EXT_CONSIDERED))
+      return;
 
-    if (!expr) {
-      if (reported)
-        xdata_->self_details.last_reported_post = i;
-      else
-        xdata_->self_details.last_post = i;
-    }
-
-    if (!(*i)->xdata().has_flags(POST_EXT_VISITED))
-      continue;
-    if (!expr && (*i)->xdata().has_flags(POST_EXT_CONSIDERED))
-      continue;
-
-    (*i)->add_to_value(total, expr);
-    if (!(*i)->has_flags(POST_VIRTUAL))
-      (*i)->add_to_value(real_total, expr);
-
+    post->add_to_value(total, expr);
+    if (!post->has_flags(POST_VIRTUAL))
+      post->add_to_value(real_total, expr);
     if (!expr)
-      (*i)->xdata().add_flags(POST_EXT_CONSIDERED);
+      post->xdata().add_flags(POST_EXT_CONSIDERED);
+  };
+
+  auto scan = [&](const posts_list& list, optional<posts_list::const_iterator>& last) {
+    for (auto i = !expr && last ? *last : list.begin(); i != list.end(); ++i) {
+      if (!expr)
+        last = i;
+      consider(*i);
+    }
+  };
+  scan(posts, xdata_->self_details.last_post);
+  scan(xdata_->reported_posts, xdata_->self_details.last_reported_post);
+  if (!expr) {
+    for (post_t* post : xdata_->pending_visited_posts)
+      consider(post);
+    xdata_->pending_visited_posts.clear();
   }
 
   return real_only ? real_total : total;

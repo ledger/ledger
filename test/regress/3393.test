@@ -1,0 +1,42 @@
+2026/01/05 Week 1
+    Assets:Cash   $100
+    Equity
+
+2026/01/12 Week 2
+    Assets:Bonds    $1
+    Assets:Cash   $200
+    Equity
+
+2026/01/19 Week 3
+    Assets:Cash    $10
+    Equity
+
+2026/01/26 Week 4
+    Assets:Cash     $1
+    Equity
+
+test --format '%(date) %(account("Assets:Cash").total)\n' reg --weekly Assets:
+2026/01/04 $100
+2026/01/11 $100
+2026/01/11 $300
+2026/01/18 $310
+2026/01/25 $311
+end test
+
+test --sort date --format '%(date) %(account("Assets:Cash").total)\n' reg --weekly Assets:
+2026/01/04 $100
+2026/01/11 $100
+2026/01/11 $300
+2026/01/18 $310
+2026/01/25 $311
+end test
+
+; Reverse sorting visits postings in an order different from the account list.
+; The parent total must be invalidated when a child account changes too.
+test --sort=-date --format '%(date) %(account("Assets").total) %(account("Assets:Cash").total)\n' reg Assets:
+2026/01/26 $1 $1
+2026/01/19 $11 $11
+2026/01/12 $12 $11
+2026/01/12 $212 $211
+2026/01/05 $312 $311
+end test
