@@ -126,6 +126,14 @@ static bool is_encrypted(shared_ptr<Data> enc_d) {
     return true;
 }
 
+static string error_text(const GpgME::Error& err) {
+#if GPGME_VERSION_NUMBER >= 0x011800
+  return err.asStdString();
+#else
+  return err.asString();
+#endif
+}
+
 shared_ptr<Data> decrypted_stream_t::decrypt(shared_ptr<Data> enc_d) {
   unique_ptr<Context> ctx;
   shared_ptr<Data> dec_d;
@@ -142,13 +150,8 @@ shared_ptr<Data> decrypted_stream_t::decrypt(shared_ptr<Data> enc_d) {
 
     auto res = ctx->decrypt(*enc_d.get(), *dec_d.get());
     if (res.error())
-      throw_(runtime_error, _f("Decryption error: %1%: %2%") % res.error().source() %
-#if GPGME_VERSION_NUMBER >= 0x011800
-                                res.error().asStdString()
-#else
-                                res.error().asString()
-#endif
-      );
+      throw_(runtime_error,
+             _f("Decryption error: %1%: %2%") % res.error().source() % error_text(res.error()));
   }
   return dec_d;
 }
@@ -156,13 +159,7 @@ shared_ptr<Data> decrypted_stream_t::decrypt(shared_ptr<Data> enc_d) {
 static inline void init_lib() {
   auto err = GpgME::initializeLibrary(0);
   if (err.code() != GPG_ERR_NO_ERROR)
-    throw_(runtime_error, _f("%1%: %2%") % err.source() %
-#if GPGME_VERSION_NUMBER >= 0x011800
-                              err.asStdString()
-#else
-                              err.asString()
-#endif
-    );
+    throw_(runtime_error, _f("%1%: %2%") % err.source() % error_text(err));
 }
 
 // TODO: Change return type to std::unique_ptr<std::istream> and update
