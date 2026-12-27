@@ -441,8 +441,18 @@ public:
       void update(post_t& post, const date_t& today, bool gather_all = false);
     };
 
-    details_t self_details;    ///< Statistics for this account's own postings only.
-    details_t family_details;  ///< Statistics for this account plus all descendant accounts.
+    details_t self_details;   ///< Statistics for this account's own postings only.
+    details_t family_details; ///< Statistics for this account plus all descendant accounts.
+    /// Newly visited postings, including those behind amount()'s scan cursor.
+    std::vector<post_t*> pending_visited_posts;
+
+    /// A full scan also picks up any pending visits to surviving postings.
+    void reset_post_cursors() {
+      self_details.last_post = std::nullopt;
+      self_details.last_reported_post = std::nullopt;
+      pending_visited_posts.clear();
+    }
+
     posts_list reported_posts; ///< Postings redirected to this account during reporting (e.g., by
                                ///< display filters).
 
@@ -477,6 +487,13 @@ public:
    * accumulate correctly across multiple display groups in the same report.
    */
   void clear_display_state();
+
+  /// Keep incremental account balances current as report rows are visited.
+  void visit_post(post_t& post);
+
+  /// Forget deferred visits before their postings are destroyed.
+  void forget_visited_posts(const std::set<post_t*>& doomed);
+
   xdata_t& xdata() {
     if (!xdata_)
       xdata_.emplace();

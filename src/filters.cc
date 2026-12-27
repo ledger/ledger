@@ -524,8 +524,7 @@ void calc_posts::operator()(post_t& post) {
   post.add_to_value(xdata.visited_value, &amount_expr);
   xdata.add_flags(POST_EXT_VISITED);
 
-  account_t* acct = post.reported_account();
-  acct->xdata().add_flags(ACCOUNT_EXT_VISITED);
+  post.reported_account()->visit_post(post);
 
   if (calc_running_total) {
     add_or_set_value(xdata.total, xdata.visited_value);
