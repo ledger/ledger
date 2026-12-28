@@ -176,8 +176,11 @@ std::size_t session_t::read_data(const string& master_account) {
     }
   }
 
-  // Read each journal data file in order
-  for (const path& pathname : HANDLER(file_).data_files) {
+  // Snapshot the file list: a --file option line encountered while parsing
+  // one journal may clear and repopulate data_files (flush_on_next_data_file
+  // semantics), which would invalidate a range-for over the live list.
+  const std::list<path> data_files_to_read = HANDLER(file_).data_files;
+  for (const path& pathname : data_files_to_read) {
     std::optional<parse_context_stack_t::pushed_t> pushed;
     if (pathname == "-" || pathname == "/dev/stdin") {
       // To avoid problems with stdin and pipes, etc., we read the entire
