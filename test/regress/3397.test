@@ -1,0 +1,34 @@
+; Issue #3397: --pedantic must reject undeclared commodities in a price
+; directive, and the directive must not implicitly declare them for the
+; transaction that follows.  --strict warns about both sides instead.
+
+account First Account
+account Second Account
+
+P 2026-12-30 Doubloons Dinars 28.50
+
+2026-12-30 Some transaction
+    First Account   Doubloons 50
+    Second Account   Doubloons -50
+
+test reg --pedantic -> 2
+__ERROR__
+While parsing file "$FILE", line 8:
+Error: Unknown commodity 'Doubloons'
+end test
+
+test reg --pedantic-commodity -> 2
+__ERROR__
+While parsing file "$FILE", line 8:
+Error: Unknown commodity 'Doubloons'
+end test
+
+test reg --strict
+26-Dec-30 Some transaction      First Account                  Doubloons 50      Doubloons 50
+                                Second Account                Doubloons -50               0
+__ERROR__
+Warning: "$FILE", line 8: Unknown commodity 'Doubloons'
+Warning: "$FILE", line 8: Unknown commodity 'Dinars'
+Warning: "$FILE", line 11: Unknown commodity 'Doubloons'
+Warning: "$FILE", line 12: Unknown commodity 'Doubloons'
+end test
