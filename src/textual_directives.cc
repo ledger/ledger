@@ -182,6 +182,12 @@ void instance_t::price_xact_directive(char* line) {
       commodity_pool_t::current_pool->parse_price_directive(skip_ws(line + 1));
   if (!point)
     throw parse_error(_("Pricing entry failed to parse"));
+  // A price directive uses its commodities, it does not declare them:
+  // under --strict/--pedantic both sides must have been declared with a
+  // prior `commodity` directive (issue #3397).
+  context.journal->validate_commodity(*point->first);
+  if (point->second.price.valid() && point->second.price.has_commodity())
+    context.journal->validate_commodity(point->second.price.commodity());
 }
 
 void instance_t::nomarket_directive(char* line) {
@@ -548,6 +554,11 @@ void instance_t::apply_tag_directive(char* line) {
 void instance_t::apply_rate_directive(char* line) {
   if (std::optional<std::pair<commodity_t*, price_point_t>> price_point =
           commodity_pool_t::current_pool->parse_price_directive(trim_ws(line), true, true)) {
+    // As with a price directive, `apply fixed` uses its commodities
+    // without declaring them (issue #3397).
+    context.journal->validate_commodity(*price_point->first);
+    if (price_point->second.price.valid() && price_point->second.price.has_commodity())
+      context.journal->validate_commodity(price_point->second.price.commodity());
     apply_stack.push_front(
         application_t("fixed", fixed_rate_t(price_point->first, price_point->second.price)));
   } else {
