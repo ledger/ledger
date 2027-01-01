@@ -15,17 +15,27 @@ test reg --pedantic -> 2
 __ERROR__
 While parsing file "$FILE", line 8:
 Error: Unknown commodity 'Doubloons'
+While parsing file "$FILE", line 11:
+While parsing posting:
+  First Account   Doubloons 50
+                  ^^^^^^^^^^^^
+Error: Unknown commodity 'Doubloons'
 end test
 
 test reg --pedantic-commodity -> 2
 __ERROR__
 While parsing file "$FILE", line 8:
 Error: Unknown commodity 'Doubloons'
+While parsing file "$FILE", line 11:
+While parsing posting:
+  First Account   Doubloons 50
+                  ^^^^^^^^^^^^
+Error: Unknown commodity 'Doubloons'
 end test
 
 test reg --strict
-26-Dec-30 Some transaction      First Account                  Doubloons 50      Doubloons 50
-                                Second Account                Doubloons -50               0
+26-Dec-30 Some transaction      First Account          Doubloons 50 Doubloons 50
+                                Second Account         Doubloons -50            0
 __ERROR__
 Warning: "$FILE", line 8: Unknown commodity 'Doubloons'
 Warning: "$FILE", line 8: Unknown commodity 'Dinars'
