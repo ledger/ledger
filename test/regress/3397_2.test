@@ -1,0 +1,18 @@
+; Issue #3397: with both commodities declared first, the same price
+; directive and transaction are accepted under --pedantic.
+
+account First Account
+account Second Account
+commodity Doubloons
+commodity Dinars
+
+P 2026-12-30 Doubloons Dinars 28.50
+
+2026-12-30 Some transaction
+    First Account   Doubloons 50
+    Second Account   Doubloons -50
+
+test reg --pedantic
+26-Dec-30 Some transaction      First Account          Doubloons 50 Doubloons 50
+                                Second Account         Doubloons -50            0
+end test

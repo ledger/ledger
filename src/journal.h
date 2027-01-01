@@ -325,6 +325,16 @@ public:
   void register_commodity(commodity_t& comm, std::variant<int, xact_t*, post_t*> context);
 
   /**
+   * @brief Validate a commodity used outside a declaration (--strict/--pedantic).
+   *
+   * Warns (--strict) or errors (--pedantic) when @p comm was not previously
+   * declared, without marking it known: a use never declares a commodity.
+   * Used for postings (via register_commodity()) and for both sides of a
+   * price directive, which likewise does not declare its commodities.
+   */
+  void validate_commodity(commodity_t& comm);
+
+  /**
    * @brief Validate a metadata tag and evaluate any tag_check_exprs assertions.
    *
    * When --strict/--pedantic is active, warns or errors on unknown tags.

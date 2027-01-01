@@ -679,9 +679,14 @@ cost_breakdown_t commodity_pool_t::exchange(const amount_t& amount, const amount
  * parsed the same way in both (handling quoted symbols), and the remaining
  * text is parsed as the price amount.
  *
- * On success, the commodity is looked up (or created) in the pool, the
- * price is optionally added to the history graph, and the commodity is
- * marked COMMODITY_KNOWN.  The price commodity's precision may be updated
+ * On success, the commodity is looked up (or created) in the pool and the
+ * price is optionally added to the history graph.  Neither commodity is
+ * marked COMMODITY_KNOWN: a price directive does not declare its
+ * commodities, so --strict/--pedantic still require a prior `commodity`
+ * declaration (issue #3397); the journal parser validates both sides.
+ * The priced commodity is marked COMMODITY_PRICED instead, which only
+ * preserves the old display behaviour: later prices do not teach a priced
+ * commodity a precision.  The price commodity's precision may be updated
  * from the parsed amount if it was previously at the default.
  */
 std::optional<std::pair<commodity_t*, price_point_t>>
@@ -778,8 +783,8 @@ commodity_pool_t::parse_price_directive(char* line, bool do_not_add_price, bool 
       });
       expr_text << ')';
       commodity_t* commodity = find_or_create(symbol);
+      commodity->add_flags(COMMODITY_PRICED);
       commodity->set_value_expr(expr_t(expr_text.str(), PARSE_NO_MIGRATE));
-      commodity->add_flags(COMMODITY_KNOWN);
       return std::pair<commodity_t*, price_point_t>(commodity, point);
     }
     point.price = result.to_amount();
@@ -790,7 +795,8 @@ commodity_pool_t::parse_price_directive(char* line, bool do_not_add_price, bool 
   // When PARSE_NO_MIGRATE is used, the commodity precision isn't automatically
   // updated during parsing, so we need to do it manually here.  Only while
   // the precision is still the default 0 and the commodity is not declared
-  // (commodity, D, N directive) or format-locked; see accepts_price_precision().
+  // (commodity, D, N directive), priced by an earlier P directive, or
+  // format-locked; see accepts_price_precision().
   if (point.price.has_commodity()) {
     commodity_t& price_commodity = point.price.commodity();
     if (price_commodity.precision() == 0 && price_commodity.accepts_price_precision()) {
@@ -807,9 +813,9 @@ commodity_pool_t::parse_price_directive(char* line, bool do_not_add_price, bool 
                symbol);
   DEBUG("commodity.download",
         "Adding price for " << symbol << ": " << point.when << " " << point.price);
+  commodity->add_flags(COMMODITY_PRICED);
   if (!do_not_add_price)
     commodity->add_price(point.when, point.price, true);
-  commodity->add_flags(COMMODITY_KNOWN);
   return std::pair<commodity_t*, price_point_t>(commodity, point);
 }
 

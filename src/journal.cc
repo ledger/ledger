@@ -387,20 +387,29 @@ account_t* journal_t::account_for_payee(const string& payee) const {
 
 /*--- Commodity and Metadata Registration ---*/
 
-void journal_t::register_commodity(commodity_t& comm, std::variant<int, xact_t*, post_t*> context) {
+void journal_t::validate_commodity(commodity_t& comm) {
   checking_style_t style = effective_commodity_checking_style();
 
-  if (style == CHECK_WARNING || style == CHECK_ERROR) {
-    if (!comm.has_flags(COMMODITY_KNOWN)) {
-      if (context.index() == 0) {
-        comm.add_flags(COMMODITY_KNOWN);
-      } else if (style == CHECK_WARNING) {
-        warning_func(check_location(nullptr, current_context) +
-                     (_f("Unknown commodity '%1%'") % comm).str());
-      } else if (style == CHECK_ERROR) {
-        throw_(parse_error, _f("Unknown commodity '%1%'") % comm);
-      }
+  if ((style == CHECK_WARNING || style == CHECK_ERROR) && !comm.has_flags(COMMODITY_KNOWN)) {
+    if (style == CHECK_WARNING) {
+      warning_func(check_location(nullptr, current_context) +
+                   (_f("Unknown commodity '%1%'") % comm).str());
+    } else {
+      throw_(parse_error, _f("Unknown commodity '%1%'") % comm);
     }
+  }
+}
+
+void journal_t::register_commodity(commodity_t& comm, std::variant<int, xact_t*, post_t*> context) {
+  if (context.index() == 0) {
+    // A declaration (`commodity` directive) marks the commodity known, but
+    // only while checking is active, matching how declarations have always
+    // interacted with --strict/--pedantic.
+    checking_style_t style = effective_commodity_checking_style();
+    if (style == CHECK_WARNING || style == CHECK_ERROR)
+      comm.add_flags(COMMODITY_KNOWN);
+  } else {
+    validate_commodity(comm);
   }
 }
 

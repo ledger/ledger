@@ -121,9 +121,10 @@ protected:
 #define COMMODITY_NOMARKET 0x010            ///< Exclude from market-price valuations (-V/-X).
 #define COMMODITY_BUILTIN 0x020             ///< Internally created (e.g., the null commodity).
 #define COMMODITY_WALKED 0x040              ///< Unused; kept as a Python constant.
-#define COMMODITY_KNOWN 0x080               ///< Set by D, N, P; by `commodity` only when strict.
+#define COMMODITY_KNOWN 0x080               ///< Set by D, N; by `commodity` only when strict.
 #define COMMODITY_PRIMARY 0x100             ///< This commodity has appeared as a price target.
 #define COMMODITY_SAW_ANNOTATED 0x200       ///< An annotated variant has been created.
+#define COMMODITY_PRICED 0x400              ///< Set by P on the priced commodity only.
 #define COMMODITY_STYLE_TIME_COLON 0x1000   ///< Use colon notation for time amounts.
 #define COMMODITY_STYLE_NO_MIGRATE 0x2000   ///< Do not migrate formatting from parsed amounts.
 #define COMMODITY_STYLE_THOUSANDS_APOSTROPHE 0x4000 ///< Use apostrophe as thousands separator.
@@ -215,11 +216,15 @@ public:
   void set_precision(amount_t::precision_t arg) { base->precision = arg; }
 
   /** Whether a price may mark this commodity's precision tentative
-      (COMMODITY_PRECISION_FROM_PRICE): not once a commodity, D, N or P
-      directive declared it (COMMODITY_KNOWN) or a format fixed its style
-      (COMMODITY_STYLE_NO_MIGRATE). */
+      (COMMODITY_PRECISION_FROM_PRICE): not once a commodity, D or N
+      directive declared it (COMMODITY_KNOWN), a P directive priced it
+      (COMMODITY_PRICED), or a format fixed its style
+      (COMMODITY_STYLE_NO_MIGRATE).  Priced is not declared: a P directive
+      does not satisfy --strict/--pedantic (issue #3397), but it has always
+      stopped later prices from teaching this commodity a precision, and
+      that display behaviour is kept separate from declaration. */
   bool accepts_price_precision() const {
-    return !has_flags(COMMODITY_KNOWN | COMMODITY_STYLE_NO_MIGRATE);
+    return !has_flags(COMMODITY_KNOWN | COMMODITY_PRICED | COMMODITY_STYLE_NO_MIGRATE);
   }
 
   optional<amount_t> smaller() const { return base->smaller; }
