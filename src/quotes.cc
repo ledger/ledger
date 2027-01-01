@@ -57,6 +57,41 @@ static std::string shell_escape(const std::string& str) {
  * exited 0, so a failed run records nothing.  Returns nullopt when the
  * script cannot be run or exits non-zero.
  */
+
+// Read one line a getquote script printed.  A line that does not parse --
+// "N/A" where the price should be, say -- used to throw out of the quote
+// lookup, ending the report with an error that named neither the script
+// nor the line, where a script that failed or printed nothing only costs
+// a warning (#3356).  Such a line is now skipped with a warning, as is a
+// line that holds no price at all, such as a bare "N/A".
+static std::optional<std::pair<commodity_t*, price_point_t>>
+parse_quote_line(commodity_pool_t& pool, string& line) {
+  // parse_price_directive splits the line in place with NULs, so keep the
+  // text as the script printed it for the warning.
+  const string printed = line;
+  string error;
+  try {
+    if (std::optional<std::pair<commodity_t*, price_point_t>> point =
+            pool.parse_price_directive(line.data()))
+      return point;
+  } catch (const parse_error& err) {
+    error = err.what();
+  } catch (const amount_error& err) {
+    error = err.what();
+  } catch (const datetime_error& err) {
+    error = err.what();
+  } catch (const date_error& err) {
+    error = err.what();
+  } catch (const calc_error& err) {
+    error = err.what();
+  }
+  string msg = "Price quote script returned an unreadable price";
+  if (!error.empty())
+    msg += " (" + error + ")";
+  warning_(msg + ": '" + printed + "'");
+  return std::nullopt;
+}
+
 static std::optional<std::vector<std::pair<commodity_t*, price_point_t>>>
 run_getquote(const string& args) {
   commodity_pool_t& pool(*commodity_pool_t::current_pool);
@@ -90,7 +125,7 @@ run_getquote(const string& args) {
   for (string& line : lines) {
     DEBUG("commodity.download", "downloaded quote: " << line);
     if (std::optional<std::pair<commodity_t*, price_point_t>> point =
-            pool.parse_price_directive(line.data())) {
+            parse_quote_line(pool, line)) {
       if (pool.price_db) {
         ofstream database(*pool.price_db, std::ios_base::out | std::ios_base::app);
         database << "P " << format_datetime(point->second.when, FMT_WRITTEN) << " "
@@ -101,6 +136,7 @@ run_getquote(const string& args) {
   }
   return quotes;
 }
+
 #endif
 
 std::optional<price_point_t> commodity_quote_from_script(commodity_t& commodity,

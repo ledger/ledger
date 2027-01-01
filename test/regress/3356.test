@@ -1,0 +1,47 @@
+; Regression test for issue #3356:
+; getquote: an unreadable quote is an error with no context, and a batch
+; then skips pclose()
+;
+; A line printed by the getquote script that does not parse, or that holds
+; no price at all, used to abort the report with an error that named
+; neither the script nor the line.  It is now skipped with a warning, and
+; the report goes on with the price it already has, as it does when the
+; script fails or prints nothing (#2335).
+
+P 2024/01/01 NAQUOTE $100.00
+P 2024/01/01 BAREQUOTE $100.00
+P 2024/01/01 AAPL $100.00
+
+2024/01/15 Buy
+    Assets:Brokerage        1 NAQUOTE @ $100.00
+    Assets:Brokerage        1 BAREQUOTE @ $100.00
+    Assets:Brokerage        1 AAPL @ $100.00
+    Assets:Checking
+
+; Single mode: "2024/06/15 NAQUOTE N/A" does not parse, and a bare
+; "N/A" holds no price.  AAPL is quoted at $150.00.
+test bal --market --download --now 2030/06/15 --getquote $sourcepath/test/scripts/mock-getquote-unreadable.sh
+              $50.00  Assets
+             $350.00    Brokerage
+            $-300.00    Checking
+--------------------
+              $50.00
+__ERROR__
+Warning: Price quote script returned an unreadable price: 'N/A'
+Warning: Price quote script returned no usable price for commodity 'BAREQUOTE'
+Warning: Price quote script returned an unreadable price (No quantity specified for amount): '2024/06/15 NAQUOTE N/A'
+Warning: Price quote script returned no usable price for commodity 'NAQUOTE'
+end test
+
+; Batch mode: the unreadable NAQUOTE line is skipped.  AAPL keeps the
+; batch price of $150.00; NAQUOTE and BAREQUOTE, which the batch did not
+; price, are then asked for one at a time and answered with $151.00.
+test bal --market --download --now 2030/06/15 --getquote $sourcepath/test/scripts/mock-batch-getquote-unreadable.sh
+             $151.00  Assets
+             $451.00    Brokerage
+            $-300.00    Checking
+--------------------
+             $151.00
+__ERROR__
+Warning: Price quote script returned an unreadable price (No quantity specified for amount): '2024/06/15 NAQUOTE N/A'
+end test
